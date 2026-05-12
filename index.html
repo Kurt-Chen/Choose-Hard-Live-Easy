@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Choose Hard, Live Easy 决策系统</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Choose Hard, Live Easy</p>
+        <h1>全量决策指挥系统</h1>
+        <p class="subtitle">SITREP、每日战局、重大决策与完整技巧库。所有内容为书中框架的中文转述版。</p>
+      </div>
+      <div class="header-actions">
+        <button id="exportBtn" type="button">导出 JSON</button>
+        <label class="file-btn">
+          导入 JSON
+          <input id="importFile" type="file" accept="application/json" />
+        </label>
+        <button id="resetBtn" type="button" class="ghost">清空记录</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="主导航">
+      <button class="tab active" data-tab="dashboard" type="button">仪表盘</button>
+      <button class="tab" data-tab="sitrep" type="button">SITREP</button>
+      <button class="tab" data-tab="daily" type="button">每日战局</button>
+      <button class="tab" data-tab="major" type="button">重大决策</button>
+      <button class="tab" data-tab="tools" type="button">全量技巧库</button>
+      <button class="tab" data-tab="glossary" type="button">术语对照</button>
+    </nav>
+
+    <main>
+      <section id="dashboard" class="panel active">
+        <div class="grid dashboard-grid">
+          <article class="metric">
+            <span>Command Score</span>
+            <strong id="dashCommand">0.00</strong>
+            <small id="dashRank">未评估</small>
+          </article>
+          <article class="metric">
+            <span>Morale Gap</span>
+            <strong id="dashGap">0.00</strong>
+            <small id="dashGravity">等待输入</small>
+          </article>
+          <article class="metric">
+            <span>V/D Index</span>
+            <strong id="dashVd">0</strong>
+            <small id="dashVdLabel">今日未记录</small>
+          </article>
+          <article class="metric">
+            <span>技巧库</span>
+            <strong id="dashToolCount">0</strong>
+            <small>全部默认可见</small>
+          </article>
+        </div>
+
+        <section class="section-band">
+          <div class="section-title">
+            <h2>当前重大决策</h2>
+            <p>选择一个项目后，技巧库里的任何技巧都能加入它。</p>
+          </div>
+          <div id="activeDecisionBox" class="active-decision"></div>
+        </section>
+
+        <section class="section-band">
+          <div class="section-title">
+            <h2>今日战局</h2>
+            <p>重复 90 天会变好就是 Power，会变坏就是 Treason。</p>
+          </div>
+          <div id="todayList" class="compact-list"></div>
+        </section>
+      </section>
+
+      <section id="sitrep" class="panel">
+        <div class="section-title">
+          <h2>SITREP 现状诊断</h2>
+          <p>按书中 Royal Guard of Happiness 与 Morale Gap 做个人战况快照。</p>
+        </div>
+        <form id="sitrepForm" class="form-grid">
+          <label>Morale 主观士气
+            <input name="morale" type="number" min="0" max="10" step="0.1" />
+          </label>
+          <label>Health 健康 x 1.2
+            <input name="health" type="number" min="0" max="10" step="0.1" />
+          </label>
+          <label>Freedom 自由 x 1.1
+            <input name="freedom" type="number" min="0" max="10" step="0.1" />
+          </label>
+          <label>Relationships 关系 x 1.0
+            <input name="relationships" type="number" min="0" max="10" step="0.1" />
+          </label>
+          <label>Spirituality 精神 x 0.9
+            <input name="spirituality" type="number" min="0" max="10" step="0.1" />
+          </label>
+          <label>Purpose 使命 x 0.8
+            <input name="purpose" type="number" min="0" max="10" step="0.1" />
+          </label>
+          <button type="submit">保存 SITREP</button>
+        </form>
+        <div id="sitrepResult" class="result-board"></div>
+      </section>
+
+      <section id="daily" class="panel">
+        <div class="section-title">
+          <h2>每日战局</h2>
+          <p>记录行动或逃避，把未来 90 天的后果拉回现在。</p>
+        </div>
+        <form id="dailyForm" class="daily-form">
+          <input name="date" type="date" />
+          <input name="choice" placeholder="选择或逃避了什么" required />
+          <input name="field" placeholder="领域：健康/财富/关系/专注..." />
+          <select name="score">
+            <option value="2">Double Power +2</option>
+            <option value="1">Power +1</option>
+            <option value="0">Neutral 0</option>
+            <option value="-1">Treason -1</option>
+            <option value="-2">Double Treason -2</option>
+            <option value="-10">Nuclear Treason -10</option>
+          </select>
+          <textarea name="consequence" placeholder="如果重复 90 天，生活会怎样？"></textarea>
+          <button type="submit">加入战报</button>
+        </form>
+        <div class="split">
+          <div>
+            <h3>Daily Decision Report</h3>
+            <div id="dailyList" class="record-list"></div>
+          </div>
+          <div>
+            <h3>Kaizen Chess 周报</h3>
+            <div id="kaizenBoard" class="result-board"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="major" class="panel">
+        <div class="section-title">
+          <h2>重大决策</h2>
+          <p>一个候选行动一张战报：先侦察，再数学化，再定夺。</p>
+        </div>
+        <form id="decisionForm" class="inline-form">
+          <input name="title" placeholder="决策标题，例如：是否辞职创业" required />
+          <input name="action" placeholder="候选行动，例如：我将在 90 天内离职" required />
+          <button type="submit">新建决策</button>
+        </form>
+        <div class="split major-split">
+          <aside id="decisionList" class="decision-list"></aside>
+          <article id="decisionWorkspace" class="workspace"></article>
+        </div>
+      </section>
+
+      <section id="tools" class="panel">
+        <div class="section-title">
+          <h2>全量技巧库</h2>
+          <p>包含章节工具与 Appendix B Playbook 技巧，默认不隐藏冷门技巧。</p>
+        </div>
+        <div class="tool-controls">
+          <input id="toolSearch" placeholder="搜索技巧、场景、英文名..." />
+          <select id="categoryFilter"></select>
+          <select id="useCaseFilter"></select>
+          <label class="checkline">
+            <input id="favoritesOnly" type="checkbox" />
+            只看收藏
+          </label>
+        </div>
+        <div id="toolSummary" class="tool-summary"></div>
+        <div id="toolGrid" class="tool-grid"></div>
+      </section>
+
+      <section id="glossary" class="panel">
+        <div class="section-title">
+          <h2>关键术语中英文对照</h2>
+          <p>保留书中的英文术语，同时给出中文转述，方便你回到原书定位。</p>
+        </div>
+        <div class="tool-controls glossary-controls">
+          <input id="glossarySearch" placeholder="搜索中文、英文、类别..." />
+          <select id="glossaryCategoryFilter"></select>
+        </div>
+        <div id="glossarySummary" class="tool-summary"></div>
+        <div class="glossary-table-wrap">
+          <table class="glossary-table">
+            <thead>
+              <tr>
+                <th>中文术语</th>
+                <th>English</th>
+                <th>类别</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody id="glossaryTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <template id="textareaBlockTemplate">
+      <label class="wide"></label>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
